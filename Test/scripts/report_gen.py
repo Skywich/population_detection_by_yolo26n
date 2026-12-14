@@ -32,6 +32,14 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 REPORT_PATH = C.TESTS_ROOT / "test_scheme" / "report.md"
 
+# 报告里要显示的图必须放在**不被 ignore** 的目录，否则 GitHub 上是裂图。
+# 所以 report_gen 把图表统一复制/生成到 Test/assets/（results/ 仍保留一份原始产出）。
+ASSETS = C.TESTS_ROOT / "assets"
+ASSETS_WORST = ASSETS / "worst_cases"
+
+# 由其它脚本生成、需要在报告里引用的图
+FIGURES = ("stratified_recall.png", "count_error.png", "conf_sweep.png")
+
 
 def setup_font() -> bool:
     from matplotlib import font_manager
@@ -193,16 +201,27 @@ def main(argv: list[str] | None = None) -> int:
     sweep_rows = read_rows(C.RESULTS / "conf_sweep.csv")
     conf = resolve_conf()
 
-    # PR 曲线
-    pr_path = C.RESULTS / "pr_curve.png"
+    # PR 曲线（直接生成到 assets）
+    ASSETS.mkdir(parents=True, exist_ok=True)
+    pr_path = ASSETS / "pr_curve.png"
     data = np.load(C.RAW_NPZ)
     auc = make_pr_curve(data["scores"], data["tp50"], int(data["n_gt"]), pr_path, zh)
     print(f"  PR 曲线     {pr_path}  (曲线下面积 {auc:.4f})")
 
-    # 失败案例
+    # 其余图表从 results/ 复制到 assets/，保证报告引用的图都会入库
+    import shutil
+    copied = 0
+    for name in FIGURES:
+        src = C.RESULTS / name
+        if src.is_file():
+            shutil.copy2(src, ASSETS / name)
+            copied += 1
+    print(f"  复制图表    {copied}/{len(FIGURES)} 张 -> {ASSETS}")
+
+    # 失败案例（直接生成到 assets）
     gt = C.load_gt_json()
-    worst = make_worst_cases(gt, conf, 0.5, args.topn, C.RESULTS / "worst_cases")
-    print(f"  失败案例    {len(worst)} 张 -> {C.RESULTS / 'worst_cases'}")
+    worst = make_worst_cases(gt, conf, 0.5, args.topn, ASSETS_WORST)
+    print(f"  失败案例    {len(worst)} 张 -> {ASSETS_WORST}")
 
     # ------------------------------------------------------------------
     # 组织报告
@@ -215,7 +234,7 @@ def main(argv: list[str] | None = None) -> int:
 
     A("# 人脸检测算法质量测评报告")
     A("")
-    A("> 由 `Test/scripts/report_gen.py` 自动生成。所有数字均可追溯到 `Test/results/` 下的 CSV。")
+    A("> 由 `Test/scripts/report_gen.py` 自动生成。所有数字均可追溯到 `Test/results/` 下的 CSV；图表存放在 `Test/assets/`（随仓库提交，保证 GitHub 上可见）。")
     A("")
     A("## 1. 测评概况")
     A("")
@@ -252,7 +271,7 @@ def main(argv: list[str] | None = None) -> int:
         for r in ap_rows:
             A(f"| {r['iou']} | {float(r['ap']):.4f} |")
         A("")
-    A(f"![PR 曲线](../results/pr_curve.png)")
+    A(f"![PR 曲线](../assets/pr_curve.png)")
     A("")
 
     A("## 3. 分层鲁棒性（WIDERFace 自带属性标签）")
@@ -264,7 +283,7 @@ def main(argv: list[str] | None = None) -> int:
             A(f"| {r['attribute']} | {r['label']} | {r['gt_count']} | "
               f"{r['matched']} | **{float(r['recall']):.4f}** |")
         A("")
-    A(f"![分层召回](../results/stratified_recall.png)")
+    A(f"![分层召回](../assets/stratified_recall.png)")
     A("")
 
     A("## 4. 尺寸分层召回")
@@ -288,7 +307,7 @@ def main(argv: list[str] | None = None) -> int:
         A(f"| 误差 ≤ 2 张的图片占比 | {float(count_sum.get('within2_ratio', 0)) * 100:.1f}% |")
         A(f"| 完全正确的图片占比 | {float(count_sum.get('exact_ratio', 0)) * 100:.1f}% |")
         A("")
-    A(f"![计数散点](../results/count_error.png)")
+    A(f"![计数散点](../assets/count_error.png)")
     A("")
 
     A("## 6. 置信度阈值推荐")
@@ -303,7 +322,7 @@ def main(argv: list[str] | None = None) -> int:
             A(f"- **召回优先（R≥0.90）**：conf = **{b2['conf']}**（P={float(b2['precision']):.4f}, "
               f"R={float(b2['recall']):.4f}）")
         A("")
-    A(f"![阈值扫描](../results/conf_sweep.png)")
+    A(f"![阈值扫描](../assets/conf_sweep.png)")
     A("")
 
     A(f"## 7. 失败案例（TOP {len(worst)}）")
@@ -319,7 +338,7 @@ def main(argv: list[str] | None = None) -> int:
     for i, w in enumerate(worst, start=1):
         A(f"**{i}. {w['file']}**（{w['name']}）")
         A("")
-        A(f"![失败案例{i}](../results/worst_cases/{w['file']})")
+        A(f"![失败案例{i}](../assets/worst_cases/{w['file']})")
         A("")
 
     A("## 8. 结论与限制")

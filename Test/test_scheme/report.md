@@ -1,6 +1,6 @@
 # 人脸检测算法质量测评报告
 
-> 由 `Test/scripts/report_gen.py` 自动生成。所有数字均可追溯到 `Test/results/` 下的 CSV。
+> 由 `Test/scripts/report_gen.py` 自动生成。所有数字均可追溯到 `Test/results/` 下的 CSV；图表存放在 `Test/assets/`（随仓库提交，保证 GitHub 上可见）。
 
 ## 1. 测评概况
 
@@ -43,7 +43,7 @@
 | 0.90 | 0.0292 |
 | 0.95 | 0.0009 |
 
-![PR 曲线](../results/pr_curve.png)
+![PR 曲线](../assets/pr_curve.png)
 
 ## 3. 分层鲁棒性（WIDERFace 自带属性标签）
 
@@ -60,7 +60,7 @@
 | illumination | 正常光照 | 37410 | 24917 | **0.6661** |
 | illumination | 极端光照 | 2298 | 1815 | **0.7898** |
 
-![分层召回](../results/stratified_recall.png)
+![分层召回](../assets/stratified_recall.png)
 
 ## 4. 尺寸分层召回
 
@@ -81,13 +81,13 @@
 | 误差 ≤ 2 张的图片占比 | 83.2% |
 | 完全正确的图片占比 | 62.2% |
 
-![计数散点](../results/count_error.png)
+![计数散点](../assets/count_error.png)
 
 ## 6. 置信度阈值推荐
 
 - **F1 最优**：conf = **0.30**（P=0.8715, R=0.6732, F1=0.7596）
 
-![阈值扫描](../results/conf_sweep.png)
+![阈值扫描](../assets/conf_sweep.png)
 
 ## 7. 失败案例（TOP 5）
 
@@ -103,23 +103,23 @@
 
 **1. 01_35_Basketball_basketballgame_ball_35_479.jpg**（35--Basketball/35_Basketball_basketballgame_ball_35_479.jpg）
 
-![失败案例1](../results/worst_cases/01_35_Basketball_basketballgame_ball_35_479.jpg)
+![失败案例1](../assets/worst_cases/01_35_Basketball_basketballgame_ball_35_479.jpg)
 
 **2. 02_2_Demonstration_Demonstration_Or_Protest_2_476.jpg**（2--Demonstration/2_Demonstration_Demonstration_Or_Protest_2_476.jpg）
 
-![失败案例2](../results/worst_cases/02_2_Demonstration_Demonstration_Or_Protest_2_476.jpg)
+![失败案例2](../assets/worst_cases/02_2_Demonstration_Demonstration_Or_Protest_2_476.jpg)
 
 **3. 03_2_Demonstration_Demonstration_Or_Protest_2_687.jpg**（2--Demonstration/2_Demonstration_Demonstration_Or_Protest_2_687.jpg）
 
-![失败案例3](../results/worst_cases/03_2_Demonstration_Demonstration_Or_Protest_2_687.jpg)
+![失败案例3](../assets/worst_cases/03_2_Demonstration_Demonstration_Or_Protest_2_687.jpg)
 
 **4. 04_35_Basketball_basketballgame_ball_35_375.jpg**（35--Basketball/35_Basketball_basketballgame_ball_35_375.jpg）
 
-![失败案例4](../results/worst_cases/04_35_Basketball_basketballgame_ball_35_375.jpg)
+![失败案例4](../assets/worst_cases/04_35_Basketball_basketballgame_ball_35_375.jpg)
 
 **5. 05_47_Matador_Bullfighter_matadorbullfighting_47_511.jpg**（47--Matador_Bullfighter/47_Matador_Bullfighter_matadorbullfighting_47_511.jpg）
 
-![失败案例5](../results/worst_cases/05_47_Matador_Bullfighter_matadorbullfighting_47_511.jpg)
+![失败案例5](../assets/worst_cases/05_47_Matador_Bullfighter_matadorbullfighting_47_511.jpg)
 
 ## 8. 结论与限制
 
